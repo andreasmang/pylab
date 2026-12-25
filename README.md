@@ -12,7 +12,8 @@ University of Houston in spring 2025.
 
 ## Getting set up
 
-You only need to do this once.
+You only need to do this once. If you want to run the notebooks in Google Colab, you can
+skip this section.
 
 1. Download Python from <https://www.python.org/downloads/>.
 2. Get the code, either with Git or by clicking `Code` and then `Download ZIP` above:
@@ -47,6 +48,15 @@ and `trimesh`.
 
 ## Running the notebooks
 
+### In your browser, with nothing installed
+
+Click the `Colab` link next to a notebook [below](#notebooks) to open it in
+[Google Colab](https://colab.research.google.com). You need a Google account to run the
+code. Your changes are not saved unless you choose `File` and then
+`Save a copy in Drive`.
+
+### On your computer
+
 Start Jupyter from the `pylab` folder:
 
 ```sh
@@ -74,38 +84,38 @@ applications do not depend on each other.
 
 ### Python basics
 
-| Notebook                                                    | Topic                                             |
-|-------------------------------------------------------------|---------------------------------------------------|
-| [`basic_operators`](notebooks/basic_operators.ipynb)        | arithmetic, comparison, logical, assignment, and bitwise operators |
-| [`loops`](notebooks/loops.ipynb)                            | `for` and `while` loops, `break`, and `continue`  |
-| [`dictionaries`](notebooks/dictionaries.ipynb)              | store and look up values by key                   |
-| [`lambda_func`](notebooks/lambda_func.ipynb)                | short, unnamed functions                          |
-| [`namespace_scope`](notebooks/namespace_scope.ipynb)        | where a variable is visible; the LEGB rule        |
-| [`exception_handling`](notebooks/exception_handling.ipynb)  | catch and handle errors                           |
-| [`classes_intro`](notebooks/classes_intro.ipynb)            | classes, objects, inheritance, and encapsulation  |
+| Notebook                                                    | Topic                                             | Run it |
+|-------------------------------------------------------------|---------------------------------------------------|--------|
+| [`basic_operators`](notebooks/basic_operators.ipynb)        | arithmetic, comparison, logical, assignment, and bitwise operators | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/basic_operators.ipynb) |
+| [`loops`](notebooks/loops.ipynb)                            | `for` and `while` loops, `break`, and `continue`  | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/loops.ipynb) |
+| [`dictionaries`](notebooks/dictionaries.ipynb)              | store and look up values by key                   | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/dictionaries.ipynb) |
+| [`lambda_func`](notebooks/lambda_func.ipynb)                | short, unnamed functions                          | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/lambda_func.ipynb) |
+| [`namespace_scope`](notebooks/namespace_scope.ipynb)        | where a variable is visible; the LEGB rule        | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/namespace_scope.ipynb) |
+| [`exception_handling`](notebooks/exception_handling.ipynb)  | catch and handle errors                           | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/exception_handling.ipynb) |
+| [`classes_intro`](notebooks/classes_intro.ipynb)            | classes, objects, inheritance, and encapsulation  | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/classes_intro.ipynb) |
 
 ### Scientific computing
 
-| Notebook                                                    | Topic                                             |
-|-------------------------------------------------------------|---------------------------------------------------|
-| [`numpy_intro`](notebooks/numpy_intro.ipynb)                | introduction to NumPy                             |
-| [`numpy_linalg`](notebooks/numpy_linalg.ipynb)              | linear algebra with NumPy                         |
-| [`matplotlib_intro`](notebooks/matplotlib_intro.ipynb)      | plotting with Matplotlib and Seaborn              |
-| [`matplotlib_plotting_extended`](notebooks/matplotlib_plotting_extended.ipynb) | same examples as `matplotlib_intro`, with the plots saved |
-| [`scipy_intro`](notebooks/scipy_intro.ipynb)                | curve fitting, integration, linear algebra, and statistics |
+| Notebook                                                    | Topic                                             | Run it |
+|-------------------------------------------------------------|---------------------------------------------------|--------|
+| [`numpy_intro`](notebooks/numpy_intro.ipynb)                | introduction to NumPy                             | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_intro.ipynb) |
+| [`numpy_linalg`](notebooks/numpy_linalg.ipynb)              | linear algebra with NumPy                         | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_linalg.ipynb) |
+| [`matplotlib_intro`](notebooks/matplotlib_intro.ipynb)      | plotting with Matplotlib and Seaborn              | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/matplotlib_intro.ipynb) |
+| [`matplotlib_plotting_extended`](notebooks/matplotlib_plotting_extended.ipynb) | same examples as `matplotlib_intro`, with the plots saved | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/matplotlib_plotting_extended.ipynb) |
+| [`scipy_intro`](notebooks/scipy_intro.ipynb)                | curve fitting, integration, linear algebra, and statistics | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/scipy_intro.ipynb) |
 
 The Seaborn example in the two Matplotlib notebooks downloads a small data set, so you
 need to be online to run it.
 
 ### Applications
 
-| Notebook                                                         | Topic                                        |
-|------------------------------------------------------------------|----------------------------------------------|
-| [`solve_elliptic_pde_2d`](notebooks/solve_elliptic_pde_2d.ipynb) | solve an elliptic PDE with finite differences |
-| [`kmeans_clustering`](notebooks/kmeans_clustering.ipynb)         | k-means clustering and the elbow method      |
-| [`spectral_clustering`](notebooks/spectral_clustering.ipynb)     | clusters that k-means cannot separate        |
-| [`tsp`](notebooks/tsp.ipynb)                                     | traveling salesman problem: brute force and nearest neighbor |
-| [`visualize_3d_objects`](notebooks/visualize_3d_objects.ipynb)   | sphere, torus, Möbius strip, and the Stanford Bunny |
+| Notebook                                                         | Topic                                        | Run it |
+|------------------------------------------------------------------|----------------------------------------------|--------|
+| [`solve_elliptic_pde_2d`](notebooks/solve_elliptic_pde_2d.ipynb) | solve an elliptic PDE with finite differences | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/solve_elliptic_pde_2d.ipynb) |
+| [`kmeans_clustering`](notebooks/kmeans_clustering.ipynb)         | k-means clustering and the elbow method      | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/kmeans_clustering.ipynb) |
+| [`spectral_clustering`](notebooks/spectral_clustering.ipynb)     | clusters that k-means cannot separate        | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/spectral_clustering.ipynb) |
+| [`tsp`](notebooks/tsp.ipynb)                                     | traveling salesman problem: brute force and nearest neighbor | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/tsp.ipynb) |
+| [`visualize_3d_objects`](notebooks/visualize_3d_objects.ipynb)   | sphere, torus, Möbius strip, and the Stanford Bunny | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/visualize_3d_objects.ipynb) |
 
 There is also a script that sorts a list with bubble sort:
 
