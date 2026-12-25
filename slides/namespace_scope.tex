@@ -1,90 +1,91 @@
-\section{Python Namespaces and Variable Scoping}
+\section{Namespaces and Scope}
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
-\begin{frame}{What is a Namespace?}
-A \textbf{namespace} is a container that maps names to objects.
-\begin{itemize}
-    \item \textbf{Local}: Inside a function
-    \item \textbf{Enclosing}: In outer functions
-    \item \textbf{Global}: Top-level of a script or module
-    \item \textbf{Built-in}: Predefined names in Python
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Variable Scoping}
-Python uses the \textbf{LEGB Rule} to resolve names:
+\begin{frame}{Where Does Python Look for a Name?}
+A \textbf{namespace} maps names to objects. Python searches them in this order (\textbf{LEGB rule}):
 \begin{enumerate}
-    \item \textbf{L}ocal
-    \item \textbf{E}nclosing
-    \item \textbf{G}lobal
-    \item \textbf{B}uilt-in
+\item \textbf{L}ocal: inside the current function
+\item \textbf{E}nclosing: in the functions around it
+\item \textbf{G}lobal: top level of the script or notebook
+\item \textbf{B}uilt-in: names such as \texttt{len} and \texttt{print}
 \end{enumerate}
-
-Each level is searched in order for a variable name.
+The first match is used.
 \end{frame}
 
 
-\begin{frame}[fragile]{Global vs Local Scope}
-\begin{lstlisting}[language=Python]
+\begin{frame}[fragile]{Global and Local Variables}
+Assigning to a name inside a function creates a \textbf{local} variable.
+
+\begin{lstlisting}
 x = 10
 
 def func():
-    x = 5
-    print("Local x:", x)
+    x = 5                    # a new, local x
+    print("local x:", x)
 
 func()
-print("Global x:", x)
+print("global x:", x)        # not changed
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+local x: 5
+global x: 10
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Using the \texttt{global} Keyword}
-\begin{lstlisting}[language=Python]
+
+\begin{frame}[fragile]{The \texttt{global} Keyword}
+\begin{lstlisting}
 x = 10
 
 def modify():
-    global x
+    global x                 # use the global x
     x = 20
 
 modify()
 print(x)
 \end{lstlisting}
+\begin{lstlisting}[style=out]
+20
+\end{lstlisting}
+Avoid this if you can: \texttt{return} the new value instead.
 \end{frame}
 
+
 \begin{frame}[fragile]{The \texttt{nonlocal} Keyword}
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}
 def outer():
     x = "outer"
     def inner():
-        nonlocal x
+        nonlocal x           # use the x of outer
         x = "inner"
     inner()
     print(x)
 
 outer()
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Built-in Scope}
-Python comes with a set of built-in names.
-
-\begin{lstlisting}[language=Python]
-print(len([1, 2, 3]))  # built-in len
-len = "Length"
-print(len)             # overrides built-in
-del len
-print(len([1, 2, 3]))  # restores built-in
+\begin{lstlisting}[style=out]
+inner
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}{Best Practices}
-\begin{itemize}
-    \item Avoid using \texttt{global} if possible
-    \item Use \texttt{nonlocal} with care in nested functions
-    \item Don’t shadow built-in names like \texttt{len}, \texttt{sum}, etc.
-    \item Keep functions pure and return values instead of modifying outer scopes
-\end{itemize}
-\end{frame}
 
+\begin{frame}[fragile]{Do Not Reuse Built-in Names}
+\begin{lstlisting}
+len = "Length"               # hides the built-in len
+try:
+    print(len([1, 2, 3]))
+except TypeError as e:
+    print(e)
+
+del len                      # built-in is visible again
+print(len([1, 2, 3]))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+'str' object is not callable
+3
+\end{lstlisting}
+Common mistakes: \texttt{list}, \texttt{sum}, \texttt{max}, \texttt{type}.
+\end{frame}

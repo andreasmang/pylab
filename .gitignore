@@ -9,4 +9,9 @@
 *.toc
 *.swp
 *.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+__pycache__/
+.venv/
 .ipynb_checkpoints

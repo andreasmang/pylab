@@ -1,13 +1,8 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[mathserif,17pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{2.8cm}
 \input{template}
 
 \title[]{\large K-Means Clustering}
-%\subtitle[]{}
-\author[]{Andreas Mang}
-\institute[]{Department of Mathematics, Scientific Computing, Optimization, and Parallel Algorithms Lab, University of Houston}
-\date[]{Python Workshop, Department of Mathematics, University of Houston}
 
 \begin{document}
 
@@ -17,115 +12,104 @@
 
 
 \begin{frame}{What is K-Means Clustering?}
-\begin{itemize}
-    \item An unsupervised learning algorithm.
-    \item Partitions data into $k$ clusters.
-    \item Each point belongs to the cluster with the nearest centroid.
-    \item Objective: minimize intra-cluster variance.
-\end{itemize}
+Divide points $x_1, \ldots, x_n$ into $k$ groups (\textbf{clusters}) of nearby points. No labels are given (\textbf{unsupervised} learning).
+
+\medskip
+Find clusters $C_1, \ldots, C_k$ with centroids $\mu_1, \ldots, \mu_k$ that minimize the \textbf{inertia}
+\[
+\sum_{j=1}^{k} \sum_{x_i \in C_j} \| x_i - \mu_j \|_2^2
+\]
 \end{frame}
 
-\begin{frame}{Algorithm Overview}
+
+\begin{frame}{Lloyd's Algorithm}
 \begin{enumerate}
-    \item Initialize $k$ centroids randomly.
-    \item Assign each point to the nearest centroid.
-    \item Update centroids as the mean of assigned points.
-    \item Repeat steps 2–3 until convergence.
+\item Choose $k$ initial centroids
+\item Assign each point to the nearest centroid
+\item Move each centroid to the mean of its points
+\item Repeat steps 2 and 3 until nothing changes
 \end{enumerate}
+
+\medskip
+Steps 2 and 3 never increase the inertia, so the algorithm stops. But it may stop at a \textbf{local} minimum: the result depends on step 1.
 \end{frame}
 
-\begin{frame}[fragile]{Python Libraries}
-\begin{lstlisting}[language=Python]
+
+\begin{frame}[fragile]{Generate Data}
+\begin{lstlisting}
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 from sklearn.datasets import make_blobs
+
+X, y_true = make_blobs(n_samples=300, centers=4,
+                       cluster_std=0.60, random_state=0)
+print(X.shape)
 \end{lstlisting}
+\begin{lstlisting}[style=out]
+(300, 2)
+\end{lstlisting}
+300 points in the plane, in four groups
 \end{frame}
 
-\begin{frame}[fragile]{Generating Synthetic Data}
-\begin{lstlisting}[language=Python]
-X, y_true = make_blobs(n_samples=300,
-                       centers=4,
-                       cluster_std=0.60,
-                       random_state=0)
 
-plt.scatter(X[:, 0], X[:, 1], s=50)
-plt.title("Generated Data")
-plt.show()
-\end{lstlisting}
-\end{frame}
+\begin{frame}[fragile]{Apply K-Means}
+\begin{lstlisting}
+km = KMeans(n_clusters=4, n_init=10, random_state=0)
+labels = km.fit_predict(X)     # cluster of each point
+centroids = km.cluster_centers_
 
-\begin{frame}[fragile]{Applying K-Means}
-\begin{lstlisting}[language=Python]
-kmeans = KMeans(n_clusters=4, random_state=0)
-kmeans.fit(X)
-
-y_kmeans = kmeans.predict(X)
-centroids = kmeans.cluster_centers_
-\end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Visualizing Clusters}
-\begin{lstlisting}[language=Python]
-plt.scatter(X[:, 0], X[:, 1], c=y_kmeans, cmap='viridis')
+plt.scatter(X[:, 0], X[:, 1], c=labels)
 plt.scatter(centroids[:, 0], centroids[:, 1],
-            c='red', s=200, marker='X')
-plt.title("K-Means Clustering Results")
+            c="red", s=200, marker="X")
 plt.show()
 \end{lstlisting}
+\texttt{n\_init=10}: run the algorithm from 10 initial guesses and keep the best result
 \end{frame}
+
+
+\begin{frame}{Result}
+\begin{center}
+\includegraphics[height=5.6cm]{kmeans}
+\end{center}
+\end{frame}
+
 
 \begin{frame}[fragile]{Choosing $k$: The Elbow Method}
-\begin{lstlisting}[language=Python]
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\begin{lstlisting}
 inertia = []
 for k in range(1, 10):
-    km = KMeans(n_clusters=k, random_state=0)
-    km.fit(X)
-    inertia.append(km.inertia_)
+    km = KMeans(k, n_init=10,
+                random_state=0)
+    inertia.append(km.fit(X).inertia_)
 
-plt.plot(range(1, 10), inertia, marker='o')
-plt.title("Elbow Method")
-plt.xlabel("k")
-plt.ylabel("Inertia")
+plt.plot(range(1, 10), inertia, "o-")
 plt.show()
 \end{lstlisting}
+\begin{small}
+The best inertia always decreases with $k$. Choose the $k$ after which it decreases only slowly.
+\end{small}
+\end{column}
+\begin{column}{0.45\textwidth}
+\includegraphics[width=\textwidth]{elbow}
+\end{column}
+\end{columns}
 \end{frame}
 
 
-\begin{frame}{What is the Elbow Method?}
+\begin{frame}{Limitations}
 \begin{itemize}
-    \item Determine optimal number of clusters $k$.
-    \item Compute K-Means for a range of $k$ values.
-    \item Plot the \textbf{inertia} (sum of squared distances to centroids).
-    \item Look for an "elbow" in the plot where inertia drops off more slowly.
-    \item The $k$ at the elbow point is considered a good choice.
+\item You have to choose $k$, and the elbow is often not clear
+\item The result depends on the initial centroids
+\item Works best for round clusters of similar size
+\item Distances depend on units: scale the features first
+\item Outliers pull the centroids away
 \end{itemize}
-\end{frame}
 
-\begin{frame}{Key Concepts}
-\begin{itemize}
-    \item \textbf{Centroids}: Mean of data points in a cluster.
-    \item \textbf{Inertia}: Sum of squared distances from each point to its centroid.
-    \item \textbf{Convergence}: When centroids no longer move.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Limitations of K-Means}
-\begin{itemize}
-    \item Requires specifying $k$ in advance.
-    \item Sensitive to initial centroid placement.
-    \item Assumes spherical clusters of similar size.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Conclusion}
-\begin{itemize}
-    \item K-Means is simple and efficient for clustering.
-    \item Best used when clusters are well-separated.
-    \item Combine with techniques like the Elbow Method for choosing $k$.
-\end{itemize}
+\medskip
+Next: \textbf{spectral clustering}, for clusters that are not round
 \end{frame}
 
 \end{document}
-

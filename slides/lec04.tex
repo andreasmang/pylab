@@ -1,15 +1,8 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[mathserif,17pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{2.8cm}
 \input{template}
 
 \title[]{\large Spectral Clustering}
-%\subtitle[]{}
-\author[]{Andreas Mang}
-\institute[]{Department of Mathematics, Scientific Computing, Optimization, and Parallel Algorithms Lab, University of Houston}
-\date[]{Python Workshop, Department of Mathematics, University of Houston}
-
-
 
 \begin{document}
 
@@ -18,88 +11,81 @@
 \end{frame}
 
 
+\begin{frame}{Motivation}
+\begin{center}
+\includegraphics[height=4.7cm]{moons}
+\end{center}
+K-means separates two clusters by a straight line. Spectral clustering uses which points are \textbf{connected}.
+\end{frame}
 
-\begin{frame}{What is Spectral Clustering?}
+
+\begin{frame}{Similarity Graph}
+Each point is a node. The weight $w_{ij} \geq 0$ says how similar $x_i$ and $x_j$ are.
 \begin{itemize}
-    \item A graph-based clustering algorithm.
-    \item Converts data into a similarity graph.
-    \item Computes the graph Laplacian and its eigenvectors.
-    \item Performs clustering (e.g., with K-Means) on the reduced eigenvector space.
+\item \textbf{Nearest neighbors}: $w_{ij} = 1$ if $x_j$ is one of the nearest neighbors of $x_i$, else $0$ (then make $W$ symmetric)
+\item \textbf{Gaussian}: $w_{ij} = \exp(-\gamma \|x_i - x_j\|_2^2)$
+\end{itemize}
+
+\medskip
+With $D = \operatorname{diag}(d_1, \ldots, d_n)$, $d_i = \sum_j w_{ij}$, the \textbf{graph Laplacian} is
+\[
+L = D - W
+\]
+\end{frame}
+
+
+\begin{frame}{Why Does This Work?}
+For every vector $v \in \mathbb{R}^n$:
+\[
+v^{\mathsf T} L v = \frac{1}{2}\sum_{i,j} w_{ij} (v_i - v_j)^2 \geq 0
+\]
+\begin{itemize}
+\item $v^{\mathsf T} L v$ is small if similar points have similar values
+\item Eigenvectors for small eigenvalues are almost constant on each cluster
+\item If the graph has $k$ separate parts, then $L$ has the eigenvalue $0$ exactly $k$ times
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Why Use Spectral Clustering?}
-\begin{itemize}
-    \item Handles non-convex and complex cluster shapes.
-    \item Suitable for data not well separated by linear boundaries.
-    \item Leverages the global structure of the data via eigen decomposition.
-\end{itemize}
+
+\begin{frame}{Algorithm}
+\begin{enumerate}
+\item Build the similarity graph $W$
+\item Compute the graph Laplacian $L$ (in practice, a normalized version)
+\item Compute eigenvectors $v_1, \ldots, v_k$ for the $k$ smallest eigenvalues
+\item Represent point $i$ by row $i$ of $[v_1, \ldots, v_k] \in \mathbb{R}^{n \times k}$
+\item Apply k-means to these rows
+\end{enumerate}
 \end{frame}
 
-\begin{frame}[fragile]{Python Libraries and Dataset}
-\begin{lstlisting}[language=Python]
+
+\begin{frame}[fragile]{Code}
+\begin{lstlisting}
+import numpy as np
+from sklearn.cluster import KMeans, SpectralClustering
 from sklearn.datasets import make_moons
-X, y_true = make_moons(n_samples=300,
-                       noise=0.05,
-                       random_state=0)
 
-plt.scatter(X[:, 0], X[:, 1], s=50)
-plt.title("Two Moons Dataset")
-plt.show()
+X, y = make_moons(n_samples=300, noise=0.05, random_state=0)
+sc = SpectralClustering(n_clusters=2, random_state=0,
+                        affinity="nearest_neighbors")
+km = KMeans(n_clusters=2, n_init=10, random_state=0)
+
+for model in (km, sc):
+    same = np.mean(model.fit_predict(X) == y)
+    print(round(max(same, 1 - same), 2))  # labels may be swapped
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.75
+1.0
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Applying Spectral Clustering}
-\begin{lstlisting}[language=Python]
-from sklearn.cluster import SpectralClustering
 
-sc = SpectralClustering(n_clusters=2,
-                        affinity='nearest_neighbors',
-                        assign_labels='kmeans',
-                        random_state=0)
-
-labels = sc.fit_predict(X)
-\end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Visualizing the Result}
-\begin{lstlisting}[language=Python]
-plt.scatter(X[:, 0], X[:, 1], c=labels, cmap='viridis')
-plt.title("Spectral Clustering Result")
-plt.show()
-\end{lstlisting}
-\end{frame}
-
-\begin{frame}{Affinity Options}
-\texttt{affinity=} controls the similarity measure:
+\begin{frame}{Practical Notes}
 \begin{itemize}
-    \item \texttt{nearest\_neighbors} — graph-based neighborhood
-    \item \texttt{rbf} — radial basis function kernel
-    \item \texttt{precomputed} — custom similarity matrix
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Key Concepts}
-\begin{itemize}
-    \item \textbf{Similarity Graph}: Encodes how similar points are.
-    \item \textbf{Graph Laplacian}: Captures the structure of the graph.
-    \item \textbf{Eigenvectors}: Used for dimensionality reduction before clustering.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Limitations and Notes}
-\begin{itemize}
-    \item Computationally expensive for large datasets.
-    \item Choice of affinity and number of neighbors impacts performance.
-    \item Often requires tuning hyperparameters.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Conclusion}
-\begin{itemize}
-    \item Spectral Clustering excels in identifying non-linear patterns.
-    \item Useful for graph-based and structured datasets.
-    \item Combine with visualization and elbow-like heuristics for best results.
+\item The choice of the graph matters: try several values of \texttt{n\_neighbors} or \texttt{gamma}
+\item scikit-learn warns if the graph is not connected. Here this is fine: the two parts are the two moons
+\item To choose $k$, look for a gap in the eigenvalues of $L$ (\textbf{eigengap})
+\item Expensive for large data sets: needs a graph and eigenvectors for all $n$ points
 \end{itemize}
 \end{frame}
 

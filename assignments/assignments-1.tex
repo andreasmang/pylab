@@ -14,7 +14,7 @@
 
 \section*{Python Namespaces and Variable Scoping}
 
-Test your understanding of Python’s LEGB rule and the use of \texttt{global} and \texttt{nonlocal} keywords.
+Test your understanding of Python's LEGB rule and the use of \texttt{global} and \texttt{nonlocal} keywords.
 
 \subsection*{Tasks}
 \noindent What will the following code print? Explain each output:
@@ -100,6 +100,12 @@ For each question below, write a short Python program or expression that evaluat
     \item \lstinline{c /= 5}
   \end{enumerate}
 
+  \item Predict the result of each expression, then check it. Explain the results.
+  \begin{enumerate}[label=(\alph*)]
+    \item \lstinline{-7 // 2} and \lstinline{-7 % 2}
+    \item \lstinline{0.1 + 0.2 == 0.3}
+  \end{enumerate}
+
   \item Given \lstinline{m = 6} and \lstinline{n = 3}, evaluate the following bitwise operations:
   \begin{enumerate}[label=(\alph*)]
     \item \lstinline{m & n}
@@ -144,9 +150,10 @@ Use Python and the \texttt{scipy.integrate} module to numerically evaluate the f
 \item Define the function \( f(x) = \exp(-x^2) \).
 \item Use \texttt{quad} to compute the integral over the interval \( [0, 2] \).
 \item Print the result and the estimated error.
+\item Compare the result to the exact value \( \frac{\sqrt{\pi}}{2} \operatorname{erf}(2) \), using \lstinline[language=python]{scipy.special.erf}.
 \end{enumerate}
 
-\noindent\textbf{Bonus:} Try changing the integration bounds to \( [-\infty, \infty] \) and observe the result. What is the significance of this value?
+\noindent\textbf{Bonus:} Try changing the integration bounds to \( [-\infty, \infty] \), using \lstinline[language=python]{numpy.inf}. What is the exact value, and where does it appear in statistics?
 
 
 
@@ -199,11 +206,12 @@ b = \begin{bmatrix}
 \item Use NumPy to define the matrix \( A \) and the vector \( b \).
 \item Solve for \( x \) using \lstinline[language=python]{numpy.linalg.solve}.
 \item Compute the condition number of \( A \) using \lstinline[language=python]{numpy.linalg.cond}.
-\item Comment on the stability of the solution and the effect of the condition number.
+\item Change the second entry of \( b \) from \( 2.0001 \) to \( 2.0002 \) and solve the system again. How much do \( b \) and \( x \) change, relative to their size?
+\item Explain your observation using the condition number.
 \end{enumerate}
 
 \subsection*{Bonus:}
-Try modifying the second element of \( b \) slightly and observe how the solution changes.
+Compute the determinant of \( A \) and of \( 100 A \), and the condition number of both matrices. Which of the two quantities tells you if a linear system is sensitive to errors?
 
 
 
@@ -223,8 +231,8 @@ Complete the tasks below by writing Python code and explaining what it does.
 \item Create an instance of \texttt{Circle} with radius 5 and print its area and circumference.
 \item Modify the class to include a class variable \lstinline{pi = 3.14159} and use it in the calculations.
 \item Add a string representation method \lstinline{__str__} so that printing the object returns a string like \lstinline[language=python]{"Circle with radius 5"}.
-\item Create a subclass \texttt{Sphere} that inherits from \texttt{Circle} and adds a method \texttt{volume()} that returns the volume of the sphere.
-\item Create an instance of \texttt{Sphere} with radius 5 and print its area (surface area), circumference, and volume.
+\item Create a subclass \texttt{Sphere} that inherits from \texttt{Circle} and adds a method \texttt{volume()} that returns the volume of the sphere. The method \texttt{area()} that it inherits returns the area of a circle, so replace it with one that returns the surface area of the sphere. Also replace \lstinline{__str__}.
+\item Create an instance of \texttt{Sphere} with radius 5 and print its surface area, circumference, and volume.
 \end{enumerate}
 
 

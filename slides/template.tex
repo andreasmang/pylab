@@ -4,7 +4,6 @@
 \usepackage[protrusion=true,expansion=true]{microtype}
 \usepackage{amsmath,mathtools,mathdots}
 \usepackage[absolute,overlay]{textpos}
-\usepackage{pdfsync}
 \usepackage{tikz}
 \usepackage{cancel}
 \usepackage{nicefrac}
@@ -19,7 +18,6 @@
 \usepackage{cmbright}
 \renewcommand{\arraystretch}{1.2} % modify spacing
 %\renewcommand{\arraystretch}{0.9}
-\usepackage{animate}
 \usepackage{calc,amsmath}
 \usepackage{booktabs}
 \usepackage[sort,compress]{cite}
@@ -28,7 +26,6 @@
 \usepackage{setspace}
 \usepackage{fontawesome}
 \usepackage{listings}
-\usepackage{matlab-prettifier}
 
 \graphicspath{{figures/}{animations/}{logos/}}
 
@@ -200,12 +197,6 @@ output-exponent-marker = \text{E}}
 \end{flushleft}
 }
 
-% logos
-\pgfdeclareimage[height=1.2cm]{utlogobig}{logos/utwordmark2012}
-\pgfdeclareimage[height=0.6cm]{utlogo}{logos/utwordmark2012}
-\pgfdeclareimage[height=0.7cm]{iceslogo}{logos/ices-secondary-logo}
-
-
 % font size
 %\setbeamerfont{title}{family=\sffamily\bfseries,size=\normalsize}
 \setbeamerfont{title}{family=\sffamily\bfseries}
@@ -224,18 +215,6 @@ output-exponent-marker = \text{E}}
 
 
 \setbeamertemplate{title page}{
-%\begin{textblock*}{\textwidth}(0.5cm,2.4cm)
-%\centering
-%{\ifshowanim
-%\begin{flushleft}
-%\animategraphics[keepaspectratio,height=3.4cm,autoplay,loop]{4}{teaser-sphere-to-bowl}{}{}
-%\animategraphics[keepaspectratio,height=3cm,autoplay,loop]{4}{results-nirep-na03-to-na01-h1-ric-animated-teaser}{}{}
-%\hfig{2.6cm}{forward-tumor-problem-teaser}
-%\animategraphics[keepaspectratio,height=2.3cm,autoplay,loop]{4}{illustration-forward-problem-ut}{}{}
-%\end{flushleft}
-%\fi}
-%\end{textblock*}
-
 \begin{centering}
 \begin{beamercolorbox}[sep=1pt,center,rounded=true,shadow=true]{title}
 {\usebeamerfont{title}\inserttitle\par}
@@ -269,20 +248,39 @@ output-exponent-marker = \text{E}}
 
 
 
-\usepackage{listings}
+% code listings
+\usepackage{textcomp}
+\definecolor{codegreen}{RGB}{0,110,60}
+\definecolor{codepurple}{RGB}{130,20,150}
+\definecolor{codeblue}{RGB}{0,60,190}
 
-\definecolor{mygreen}{rgb}{0,0.6,0}
-\definecolor{mygray}{rgb}{0.5,0.5,0.5}
-\definecolor{mymauve}{rgb}{0.58,0,0.82}
-
-\lstset{ %
-backgroundcolor=\color{white},      % choose the background color
-basicstyle=\ttfamily\footnotesize,  % size of fonts used for the code
-breaklines=true,                    % automatic line breaking only at whitespace
-captionpos=b,                       % sets the caption-position to bottom
-commentstyle=\color{mygreen},       % comment style
-escapeinside={\%*}{*)},             % if you want to add LaTeX within your code
-keywordstyle=\color{blue},          % keyword style
-stringstyle=\color{mymauve},        % string literal style
+\lstset{
+language=Python,
+basicstyle=\ttfamily\fontsize{11}{13}\selectfont, % readable from the back row
+columns=fullflexible,
+keepspaces=true,
+showstringspaces=false,
+upquote=true,
+breaklines=true,
+backgroundcolor=\color{black!4},
+xleftmargin=4pt,
+framexleftmargin=4pt,
+aboveskip=4pt,
+belowskip=4pt,
+commentstyle=\color{codegreen},
+keywordstyle=\color{codeblue},
+stringstyle=\color{codepurple},
 }
 
+% what the code prints: \begin{lstlisting}[style=out]
+\lstdefinestyle{out}{
+language={},
+backgroundcolor=\color{white},
+basicstyle=\ttfamily\fontsize{11}{13}\selectfont\color{black!65},
+}
+
+% for long listings: \begin{lstlisting}[style=compact]
+\lstdefinestyle{compact}{basicstyle=\ttfamily\fontsize{10}{11.6}\selectfont}
+
+% name, affiliation, and contact information (used by all lectures)
+\input{author}

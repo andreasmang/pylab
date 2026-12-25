@@ -1,23 +1,23 @@
-def bubble_sort(arr):
-    n = len(arr)
-    for i in range(n):
-        # Track whether any swaps occur in this pass
+"""Sort a list with bubble sort."""
+
+
+def bubble_sort(values):
+    """Return a sorted copy of the list values."""
+    a = list(values)  # do not change the input
+    for i in range(len(a)):
         swapped = False
-        for j in range(0, n - i - 1):
-            # Compare adjacent elements
-            if arr[j] > arr[j + 1]:
-                # Swap if out of order
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+        # After i passes, the last i entries are in their final position
+        for j in range(len(a) - i - 1):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
                 swapped = True
-        # If no swaps, the array is sorted
+        # If nothing was swapped, the list is sorted
         if not swapped:
             break
-    return arr
+    return a
 
-# Example usage
+
 if __name__ == "__main__":
     data = [64, 34, 25, 12, 22, 11, 90]
-    print("Original array:", data)
-    sorted_data = bubble_sort(data)
-    print("Sorted array:", sorted_data)
-
+    print("Original list:", data)
+    print("Sorted list:  ", bubble_sort(data))

@@ -1,30 +1,35 @@
-filename=lec01
-filename=lec02
-filename=lec03
-filename=lec04
-filename=lec05
-filename=lec06
-#filename=applications
+# Slides for the Python workshop. Needs a LaTeX distribution with latexmk.
+#
+#   make              build all lectures
+#   make lec01.pdf    build one lecture
+#   make view L=lec01 build one lecture and open it
+#   make figures      create the figures again (needs Python and ../requirements.txt)
+#   make clean        delete auxiliary files
+#   make distclean    delete auxiliary files and PDFs
 
-all:
-	pdflatex ${filename}
-	open -a Skim ${filename}.pdf
-	@echo Done ....!
+LECTURES := $(sort $(wildcard lec[0-9][0-9].tex))
+PDFS     := $(LECTURES:.tex=.pdf)
+L        ?= lec01
+PYTHON   ?= python3
+LATEXMK  := latexmk -pdf -interaction=nonstopmode -halt-on-error -quiet
+OPEN     := $(if $(filter Darwin,$(shell uname)),open,xdg-open)
 
+.PHONY: all view figures clean distclean FORCE
 
-bib:
-	pdflatex ${filename}
-	bibtex ${filename}
-	bibtex ${filename}
-	pdflatex ${filename}
-	pdflatex ${filename}
-	open -a Skim ${filename}.pdf
-	@echo Done ....!
+all: $(PDFS)
 
+# latexmk tracks the \input files and figures itself and only rebuilds if needed
+%.pdf: %.tex FORCE
+	$(LATEXMK) $<
+
+view: $(L).pdf
+	$(OPEN) $<
+
+figures:
+	$(PYTHON) figures.py
 
 clean:
-	rm -f *.aux *.log *.dvi *.blg *.bbl \
-          *.fls *.fdb_latexmk *.out     \
-          *.brf *.snm *.toc *.nav       \
-		  *.pdfsync *.bcf *.pdf *.vrb 
-	@echo Cleaned ....!
+	rm -f *.aux *.log *.nav *.out *.snm *.toc *.vrb *.fls *.fdb_latexmk *.synctex.gz
+
+distclean: clean
+	rm -f $(PDFS)

@@ -1,15 +1,8 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[mathserif,17pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{2.8cm}
 \input{template}
 
 \title[]{\large Bubble Sort}
-%\subtitle[]{}
-\author[]{Andreas Mang}
-\institute[]{Department of Mathematics, Scientific Computing, Optimization, and Parallel Algorithms Lab, University of Houston}
-\date[]{Python Workshop, Department of Mathematics, University of Houston}
-
-
 
 \begin{document}
 
@@ -17,64 +10,86 @@
 \titlepage
 \end{frame}
 
+
 \begin{frame}{What is Bubble Sort?}
 \begin{itemize}
-    \item A simple sorting algorithm
-    \item Repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order
-    \item After each pass, the largest unsorted element "bubbles up" to its correct position
-    \item Time Complexity: $O(n^2)$ (worst and average case)
+\item Go through the list and compare neighbors
+\item Swap them if they are in the wrong order
+\item Repeat until there is nothing left to swap
 \end{itemize}
+
+\medskip
+After the first pass, the largest entry is at the end: it has ``bubbled up''. After $i$ passes, the last $i$ entries are in their final position.
 \end{frame}
 
-\begin{frame}[fragile]{Python Implementation}
-\begin{lstlisting}[language=Python]
-def bubble_sort(arr):
-    n = len(arr)
-    for i in range(n):
+
+\begin{frame}{Example}
+One pass over $[5, 1, 4, 2]$:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Compare} & \textbf{Action} & \textbf{List} \\
+\midrule
+$5 > 1$ & swap & $[1, 5, 4, 2]$ \\
+$5 > 4$ & swap & $[1, 4, 5, 2]$ \\
+$5 > 2$ & swap & $[1, 4, 2, 5]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The second pass gives $[1, 2, 4, 5]$. The third pass finds nothing to swap, so we are done.
+\end{frame}
+
+
+\begin{frame}[fragile]{Implementation}
+\begin{lstlisting}[style=compact]
+def bubble_sort(values):
+    """Return a sorted copy of the list values."""
+    a = list(values)               # do not change the input
+    for i in range(len(a)):
         swapped = False
-        for j in range(0, n - i - 1):
-            if arr[j] > arr[j + 1]:
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+        for j in range(len(a) - i - 1):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
                 swapped = True
-        if not swapped:
+        if not swapped:            # already sorted
             break
-    return arr
+    return a
+
+print(bubble_sort([64, 34, 25, 12, 22, 11, 90]))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[11, 12, 22, 25, 34, 64, 90]
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{Key Points}
+
+\begin{frame}{Cost}
+In the worst case, the number of comparisons is
+\[
+(n-1) + (n-2) + \cdots + 1 = \frac{n(n-1)}{2} = O(n^2)
+\]
 \begin{itemize}
-    \item Outer loop runs $n$ times
-    \item Inner loop avoids last $i$ elements (already sorted)
-    \item Swaps elements if they are out of order
-    \item Optimization: `swapped` flag allows early exit if list is already sorted
+\item Twice as many entries take four times as long
+\item Best case: $O(n)$ if the list is already sorted, because of the \texttt{swapped} flag
+\item Good algorithms, such as merge sort, need $O(n \log n)$
 \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Example: Sorting a List}
-\begin{lstlisting}[language=Python]
-data = [64, 34, 25, 12, 22, 11, 90]
-print("Original:", data)
-sorted_data = bubble_sort(data)
-print("Sorted:", sorted_data)
+
+\begin{frame}[fragile]{In Practice}
+Use the built-in functions. They are fast and well tested.
+
+\begin{lstlisting}
+data = [64, 34, 25]
+print(sorted(data))    # new list, data does not change
+data.sort()            # sorts data itself
+print(data)
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}{When to Use Bubble Sort}
-\begin{itemize}
-    \item Best used for educational purposes or small datasets
-    \item Simple to understand and implement
-    \item Inefficient for large data (use QuickSort, MergeSort, etc.)
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Conclusion}
-\begin{itemize}
-    \item Bubble Sort is an intuitive, comparison-based algorithm
-    \item Performance is poor compared to modern sorting methods
-    \item Useful for demonstrating the fundamentals of sorting and control structures
-\end{itemize}
+\begin{lstlisting}[style=out]
+[25, 34, 64]
+[25, 34, 64]
+\end{lstlisting}
+Bubble sort is for learning: loops, conditions, and how to count operations.
 \end{frame}
 
 \end{document}
-

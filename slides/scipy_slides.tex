@@ -1,98 +1,96 @@
-\section{Scipy}
-
+\section{SciPy}
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
-\begin{frame}{Notebook}
-
-The notebook covers four main functionalities:
-\begin{enumerate}
-    \item Curve Fitting
-    \item Numerical Integration
-    \item Solving Linear Equations
-    \item Statistical Testing
-\end{enumerate}
-\end{frame}
-
-\begin{frame}[allowframebreaks]{Content}
-\begin{itemize}
-\item Special functions (scipy.special)
-\item Integration (scipy.integrate)
-\item Optimization (scipy.optimize)
-\item Interpolation (scipy.interpolate)
-\item Fourier Transforms (scipy.fft)
-\item Signal Processing (scipy.signal)
-\item Linear Algebra (scipy.linalg)
-\item Sparse eigenvalue problems with ARPACK
-\item Compressed Sparse Graph Routines (scipy.sparse.csgraph)
-\item Spatial data structures and algorithms (scipy.spatial)
-\item Statistics (scipy.stats)
-\item Multidimensional image processing (scipy.ndimage)
-\item File IO (scipy.io)
-\end{itemize}
+\begin{frame}{What is in SciPy?}
+\begin{small}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Module} & \textbf{Topic} \\
+\midrule
+\texttt{scipy.linalg}, \texttt{scipy.sparse} & linear algebra \\
+\texttt{scipy.optimize} & optimization, curve fitting \\
+\texttt{scipy.integrate} & integrals and differential equations \\
+\texttt{scipy.interpolate} & interpolation \\
+\texttt{scipy.fft}, \texttt{scipy.signal} & Fourier transform, signal processing \\
+\texttt{scipy.stats} & distributions and statistical tests \\
+\texttt{scipy.spatial} & distances, nearest neighbors \\
+\bottomrule
+\end{tabular}
+\end{small}
 \end{frame}
 
 
+\begin{frame}[fragile]{Integration}
+\[
+\int_0^{\infty} \exp(-x^2) \,\text{d}x = \frac{\sqrt{\pi}}{2}
+\]
 
-\begin{frame}[fragile]
-\frametitle{Curve Fitting}
-We simulate noisy sine wave data and fit it using a sinusoidal model:
+\begin{lstlisting}
+from scipy import integrate, optimize, stats
 
-\begin{lstlisting}[language=python]
+val, err = integrate.quad(lambda x: np.exp(-x**2),
+                          0, np.inf)
+print(val)
+print(abs(val - np.sqrt(np.pi) / 2) < 1e-12)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+0.8862269254527579
+True
+\end{lstlisting}
+\begin{small}\texttt{err} is an estimate of the absolute error.\end{small}
+\end{frame}
+
+
+\begin{frame}[fragile]{Curve Fitting}
+Fit $a \sin(bx)$ to noisy data with $a = 3.5$ and $b = 1.5$:
+
+\begin{lstlisting}[style=compact]
+def model(x, a, b):
+    return a * np.sin(b * x)
+
+rng = np.random.default_rng(0)
 x = np.linspace(0, 10, 100)
-y = 3.5 * np.sin(x) + np.random.normal(size=100)
-def model_func(x, a, b): return a * np.sin(b * x)
-params, _ = optimize.curve_fit(model_func, x, y)
+y = model(x, 3.5, 1.5) + rng.normal(size=100)
+
+p, cov = optimize.curve_fit(model, x, y, p0=[3, 1.4])
+print(p.round(2), np.sqrt(np.diag(cov)).round(2))
 \end{lstlisting}
-
-
-This returns the best-fit parameters for amplitude and frequency.
+\begin{lstlisting}[style=out]
+[3.47 1.51] [0.13 0.01]
+\end{lstlisting}
+\begin{small}
+The second array has the standard errors of $a$ and $b$.
+\end{small}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Integration}
-We compute the definite integral of the Gaussian function:
-
-\[
-\int_0^{\infty} \exp(-x^2) \,\text{d}x
-\]
-
-\begin{lstlisting}[language=python]
-result,error = integrate.quad(lambda x: np.exp(-x**2), 0, np.inf)
-\end{lstlisting}
-
+\begin{frame}{The Initial Guess Matters}
+\begin{center}
+\includegraphics[height=4.6cm]{curve_fit}
+\end{center}
+\begin{small}
+There are several local minima. With a poor initial guess \texttt{p0}, the fit can be wrong without an error message. Always plot it.
+\end{small}
 \end{frame}
 
 
+\begin{frame}[fragile]{Statistical Testing}
+Do two groups have the same mean? (two-sample $t$-test)
 
-\begin{frame}[fragile]
-\frametitle{Linear Algebra}
-We solve a system $Ax = y$:
-\[
-A = \begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}, \quad y = \begin{bmatrix} 9 \\ 8 \end{bmatrix}
-\]
-%
-\begin{lstlisting}[language=python]
-x_sol = linalg.solve(A, y)
+\begin{lstlisting}
+rng = np.random.default_rng(0)
+g1 = rng.normal(5.0, 1.0, 30)
+g2 = rng.normal(5.5, 1.0, 30)
+t, p = stats.ttest_ind(g1, g2, equal_var=False)
+print(f"t = {t:.2f}, p = {p:.1e}")
 \end{lstlisting}
-
-\end{frame}
-
-\begin{frame}[fragile]
-\frametitle{Statistical Testing}
-We compare two groups using a two-sample t-test:
-\begin{lstlisting}[language=python]
-group1 = np.random.normal(5.0, 1.0, 30)
-group2 = np.random.normal(5.5, 1.0, 30)
-t_stat, p_val = stats.ttest_ind(group1, group2)
+\begin{lstlisting}[style=out]
+t = -3.91, p = 2.5e-04
 \end{lstlisting}
-
-This determines whether the groups have significantly different means.
-\end{frame}
-
-\begin{frame}{Conclusion}
-SciPy provides powerful tools for scientific computing, all within a consistent and easy-to-use interface.
+\begin{small}
+The $p$-value is the probability of a difference at least this large \textbf{if} the means are equal. A large $p$-value does not prove that they are equal.
+\end{small}
 \end{frame}

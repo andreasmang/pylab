@@ -1,13 +1,8 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[mathserif,17pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{2.8cm}
 \input{template}
 
 \title[]{\large Solving a 2D Elliptic PDE with Finite Differences}
-%\subtitle[]{}
-\author[]{Andreas Mang}
-\institute[]{Department of Mathematics, Scientific Computing, Optimization, and Parallel Algorithms Lab, University of Houston}
-\date[]{Python Workshop, Department of Mathematics, University of Houston}
 
 \begin{document}
 
@@ -16,75 +11,128 @@
 \end{frame}
 
 
-\begin{frame}{Problem Statement}
-We consider the 2D Poisson equation on the unit square:
+\begin{frame}{Problem}
+Poisson equation on the unit square $\Omega = (0,1)^2$:
 \[
-- \Delta u(x, y) = f(x, y), \quad (x, y) \in (0, 1)^2
-\]
-with homogeneous Dirichlet boundary conditions:
-\[
-u(x, y) = 0, \quad \text{for } (x, y) \in \partial \Omega
-\]
-\end{frame}
-
-
-\begin{frame}{Laplace Operator}
-The Laplace operator in 2D is given by:
-\[
+\begin{aligned}
+-\Delta u &= f && \text{in } \Omega \\
+u &= 0 && \text{on } \partial\Omega
+\end{aligned}
+\qquad\text{with}\qquad
 \Delta u = \frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2}
 \]
-This operator describes diffusion, electrostatics, and other steady-state phenomena.
+Models steady states: heat conduction, electrostatics, \ldots
 \end{frame}
 
 
-\begin{frame}{Source Term}
-We choose a smooth, separable function:
+\begin{frame}{A Problem with a Known Solution}
+We choose
 \[
 f(x, y) = \sin(\pi x)\sin(\pi y)
 \]
-This function ensures the solution is smooth and bounded.
+Since $-\Delta f = 2\pi^2 f$, the exact solution is
+\[
+u(x, y) = \frac{1}{2\pi^2}\sin(\pi x)\sin(\pi y)
+\]
+We can use it to \textbf{check} our code.
 \end{frame}
 
 
 \begin{frame}{Discretization}
-\begin{itemize}
-    \item Domain discretized into a uniform grid of size \( (n_x+2) \times (n_y+2) \)
-    \item Grid spacings: \( h_x = \frac{1}{n_x+1}, \quad h_y = \frac{1}{n_y+1} \)
-    \item Use second-order central finite differences
-\end{itemize}
+Grid with $n_x \times n_y$ interior points:
 \[
-\frac{u_{i+1,j} - 2u_{i,j} + u_{i-1,j}}{h_x^2} + \frac{u_{i,j+1} - 2u_{i,j} + u_{i,j-1}}{h_y^2}
+x_i = i h_x, \quad y_j = j h_y, \quad h_x = \tfrac{1}{n_x+1}, \quad h_y = \tfrac{1}{n_y+1}
 \]
+Central differences for $-\Delta u = f$ at $(x_i, y_j)$:
+\[
+\frac{-u_{i-1,j} + 2u_{i,j} - u_{i+1,j}}{h_x^2}
++ \frac{-u_{i,j-1} + 2u_{i,j} - u_{i,j+1}}{h_y^2} = f_{i,j}
+\]
+The error is $O(h_x^2 + h_y^2)$. Boundary values are zero.
 \end{frame}
 
 
 \begin{frame}{Linear System}
-The discretized PDE results in a linear system:
+In 1D, the matrix for $-u''$ is
 \[
-A u = f
+T_n = \frac{1}{h^2}
+\begin{bmatrix}
+2 & -1 & \\
+-1 & 2 & \ddots \\
+& \ddots & \ddots
+\end{bmatrix} \in \mathbb{R}^{n \times n}
 \]
-\begin{itemize}
-    \item \( A \): Sparse matrix representing 2D Laplacian
-    \item \( u \): Vector of unknown values at grid points
-    \item \( f \): Vector from evaluating source term
-\end{itemize}
+In 2D, order the unknowns row by row, $u_{1,1}, u_{1,2}, \ldots$ ($j$ runs fastest):
+\[
+A = T_{n_x} \otimes I_{n_y} + I_{n_x} \otimes T_{n_y}
+\]
 \end{frame}
 
-\begin{frame}{Numerical Solution}
-\begin{itemize}
-    \item Use \texttt{scipy.sparse} for matrix construction
-    \item Solve with \texttt{spsolve}
-    \item Reshape the solution into 2D for visualization
-\end{itemize}
+
+\begin{frame}[fragile]{Code: Grid and Right-Hand Side}
+\begin{lstlisting}
+import numpy as np
+from scipy.sparse import diags, identity, kron
+from scipy.sparse.linalg import spsolve
+
+nx, ny = 50, 40
+hx, hy = 1 / (nx + 1), 1 / (ny + 1)
+x = np.linspace(hx, 1 - hx, nx)     # interior points
+y = np.linspace(hy, 1 - hy, ny)
+X, Y = np.meshgrid(x, y, indexing="ij")
+F = np.sin(np.pi * X) * np.sin(np.pi * Y)
+\end{lstlisting}
+With \texttt{indexing="ij"}, the entry \texttt{F[i, j]} belongs to $(x_i, y_j)$.
 \end{frame}
 
-\begin{frame}{Summary}
-\begin{itemize}
-    \item Solved 2D Poisson equation using finite differences
-    \item Used sparse matrix techniques for efficiency
-    \item Visualized the solution to verify behavior
-\end{itemize}
+
+\begin{frame}[fragile]{Code: Assemble and Solve}
+\begin{lstlisting}
+def second_diff(n, h):
+    e = np.ones(n)
+    return diags([-e[1:], 2 * e, -e[1:]], [-1, 0, 1]) / h**2
+
+A = (kron(second_diff(nx, hx), identity(ny))
+     + kron(identity(nx), second_diff(ny, hy)))
+U = spsolve(A.tocsr(), F.ravel()).reshape(nx, ny)
+
+error = np.abs(U - F / (2 * np.pi**2)).max()
+print(A.shape, A.nnz, f"{error:.1e}")
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(2000, 2000) 9820 2.0e-05
+\end{lstlisting}
+\begin{small}
+At most 5 entries per row are nonzero: store $A$ as a \textbf{sparse} matrix.
+\end{small}
+\end{frame}
+
+
+\begin{frame}{Result}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pde_solution}\\
+\begin{small}solution\end{small}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{pde_convergence}\\
+\begin{small}error decays like $h^2$\end{small}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{A Common Mistake}
+The order of the factors in $\otimes$ must match the order of the unknowns. If you swap them,
+\[
+I_{n_y} \otimes T_{n_x} + T_{n_y} \otimes I_{n_x},
+\]
+the code still runs, and the result is still correct if $n_x = n_y$ and $h_x = h_y$. For $n_x \neq n_y$, it is wrong.
+
+\medskip
+\textbf{Lesson}: test with a known solution, and with $n_x \neq n_y$.
 \end{frame}
 
 \end{document}
-

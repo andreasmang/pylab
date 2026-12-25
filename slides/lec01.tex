@@ -1,13 +1,8 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[mathserif,17pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{2.8cm}
 \input{template}
 
 \title[]{\large Introduction to Python}
-%\subtitle[]{}
-\author[]{Andreas Mang}
-\institute[]{Department of Mathematics, Scientific Computing, Optimization, and Parallel Algorithms Lab, University of Houston}
-\date[]{Python Workshop, Department of Mathematics, University of Houston}
 
 \begin{document}
 
@@ -20,63 +15,26 @@
 \begin{small}
 \begin{description}[Instructor]
 \setlength\itemsep{0.2em}
-\item[Instructor] Prof.~Dr.~Andreas Mang
-\item[Email] \href{mailto:andreas@math.uh.edu}{andreas@math.uh.edu}
-\item[Website] \href{https://www.math.uh.edu/~andreas}{https://www.math.uh.edu/$\sim$andreas}
-\item[Office] PGH 614
+\contactinfo
 \end{description}
 \end{small}
 \end{frame}
 
 
-
-
-
-
-% \begin{frame}{Invoking Python}
-%
-% \end{frame}
-%
-%
-%
-%
-% \begin{frame}{Basic Core Language}
-%
-%
-% \end{frame}
-%
-%
-% \begin{frame}{Modules}
-% \end{frame}
-%
-%
-% \begin{frame}{Object Oriented Programming}
-% \end{frame}
-%
-%
-% \begin{frame}{Namespaces and Variable Scoping}
-% \end{frame}
-%
-%
-% \begin{frame}{Exception Handling}
-% \end{frame}
-
-
-
+% the language
 \input{python_basics}
-\input{exception_handling}
 \input{operators_intro}
-\input{namespace_scope}
 \input{loops}
-\input{classes_intro}
 \input{dictionaries}
-\input{matplot_slides}
+\input{lambda_func}
+\input{namespace_scope}
+\input{exception_handling}
+\input{classes_intro}
+
+% scientific computing
 \input{numpy_slides}
 \input{numpy_linalg_slides}
+\input{matplot_slides}
 \input{scipy_slides}
-
-
-
-
 
 \end{document}

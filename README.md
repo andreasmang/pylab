@@ -86,6 +86,7 @@ applications do not depend on each other.
 
 | Notebook                                                    | Topic                                             | Run it |
 |-------------------------------------------------------------|---------------------------------------------------|--------|
+| [`python_basics`](notebooks/python_basics.ipynb)            | variables, strings, lists, conditionals, and functions | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/python_basics.ipynb) |
 | [`basic_operators`](notebooks/basic_operators.ipynb)        | arithmetic, comparison, logical, assignment, and bitwise operators | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/basic_operators.ipynb) |
 | [`loops`](notebooks/loops.ipynb)                            | `for` and `while` loops, `break`, and `continue`  | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/loops.ipynb) |
 | [`dictionaries`](notebooks/dictionaries.ipynb)              | store and look up values by key                   | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/dictionaries.ipynb) |
@@ -98,14 +99,11 @@ applications do not depend on each other.
 
 | Notebook                                                    | Topic                                             | Run it |
 |-------------------------------------------------------------|---------------------------------------------------|--------|
-| [`numpy_intro`](notebooks/numpy_intro.ipynb)                | introduction to NumPy                             | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_intro.ipynb) |
-| [`numpy_linalg`](notebooks/numpy_linalg.ipynb)              | linear algebra with NumPy                         | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_linalg.ipynb) |
+| [`numpy_intro`](notebooks/numpy_intro.ipynb)                | arrays, slicing, broadcasting, and random numbers | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_intro.ipynb) |
+| [`numpy_linalg`](notebooks/numpy_linalg.ipynb)              | linear systems, conditioning, eigenvalues, SVD, and least squares | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/numpy_linalg.ipynb) |
 | [`matplotlib_intro`](notebooks/matplotlib_intro.ipynb)      | plotting with Matplotlib and Seaborn              | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/matplotlib_intro.ipynb) |
-| [`matplotlib_plotting_extended`](notebooks/matplotlib_plotting_extended.ipynb) | same examples as `matplotlib_intro`, with the plots saved | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/matplotlib_plotting_extended.ipynb) |
+| [`matplotlib_plotting_extended`](notebooks/matplotlib_plotting_extended.ipynb) | log scales, functions of two variables, error bars, and saving figures | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/matplotlib_plotting_extended.ipynb) |
 | [`scipy_intro`](notebooks/scipy_intro.ipynb)                | curve fitting, integration, linear algebra, and statistics | [Colab](https://colab.research.google.com/github/andreasmang/pylab/blob/main/notebooks/scipy_intro.ipynb) |
-
-The Seaborn example in the two Matplotlib notebooks downloads a small data set, so you
-need to be online to run it.
 
 ### Applications
 
@@ -134,20 +132,28 @@ python3 scripts/bubble_sort.py
 | `lec05.tex` | the traveling salesman problem                                         |
 | `lec06.tex` | bubble sort                                                            |
 
-The other `.tex` files in `slides/` are the sections of `lec01.tex` and the template.
-The PDFs are not part of the repository. To build them you need a LaTeX distribution:
+The other `.tex` files in `slides/` are the sections of `lec01.tex`, the template, and
+`author.tex`, which has the name, affiliation, and contact information for all lectures.
+
+The PDFs are not part of the repository. To build them, you need a LaTeX distribution
+with `latexmk`, such as [TeX Live](https://tug.org/texlive/) or MacTeX:
 
 ```sh
 cd slides
-pdflatex lec01.tex
+make              # build all lectures
+make lec01.pdf    # build one lecture
+make view L=lec01 # build one lecture and open it
+make clean        # delete auxiliary files
 ```
+
+The plots in `slides/figures/` come from `slides/figures.py`. To create them again, run
+`make figures`. This needs the Python packages from above.
 
 ## Practice problems
 
 [`assignments/assignments-1.tex`](assignments/assignments-1.tex) has problems on scope,
 operators, lambda functions, numerical integration, exception handling, ill-conditioned
-linear systems, and classes. To build the PDF, run `pdflatex assignments-1.tex` in the
-`assignments` folder.
+linear systems, and classes. To build the PDF, run `make` in the `assignments` folder.
 
 ## Contact
 

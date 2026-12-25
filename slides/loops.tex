@@ -1,88 +1,107 @@
-\section{Loops in Python}
+\section{Loops}
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
-\begin{frame}{Types of Loops}
-Python provides two main types of loops:
-\begin{itemize}
-    \item \textbf{for} loops — iterate over a sequence
-    \item \textbf{while} loops — repeat as long as a condition is true
-\end{itemize}
-Both support \texttt{break}, \texttt{continue}, and \texttt{else} clauses.
-\end{frame}
+\begin{frame}[fragile]{For Loops}
+A \texttt{for} loop goes through the entries of a sequence.
 
-\begin{frame}[fragile]{For Loop}
-\texttt{for} loops iterate over sequences such as lists or strings.
-
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}
 fruits = ["apple", "banana", "cherry"]
 for fruit in fruits:
     print(fruit)
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Using \texttt{range()}}
-\texttt{range()} generates a sequence of numbers.
-
-\begin{lstlisting}[language=Python]
-for i in range(3):
-    print("Index:", i)
+\begin{lstlisting}[style=out]
+apple
+banana
+cherry
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]{While Loop}
-\texttt{while} loops repeat while a condition is true.
 
-\begin{lstlisting}[language=Python]
-count = 0
-while count < 3:
-    print("Count:", count)
-    count += 1
+\begin{frame}[fragile]{Looping over Numbers}
+\texttt{range(n)} gives $0, 1, \ldots, n-1$. The end is \textbf{not} included.
+
+\begin{lstlisting}
+print(list(range(4)))
+print(list(range(2, 10, 3)))    # start, stop, step
+
+for i, fruit in enumerate(["apple", "banana"]):
+    print(i, fruit)             # index and entry
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[0, 1, 2, 3]
+[2, 5, 8]
+0 apple
+1 banana
 \end{lstlisting}
 \end{frame}
+
+
+\begin{frame}[fragile]{While Loops}
+A \texttt{while} loop repeats as long as a condition is true. Use it if you do not know the number of iterations.
+
+\begin{lstlisting}
+x, k = 1.0, 0
+while x > 1e-3:
+    x /= 2
+    k += 1
+print(k, x)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+10 0.0009765625
+\end{lstlisting}
+\end{frame}
+
 
 \begin{frame}[fragile]{Break and Continue}
-\texttt{break} exits the loop; \texttt{continue} skips to the next iteration.
+\texttt{break} leaves the loop. \texttt{continue} skips to the next iteration.
 
-\begin{lstlisting}[language=Python]
-for i in range(5):
-    if i == 3:
-        break
+\begin{lstlisting}
+for i in range(10):
+    if i == 5:
+        break        # stop at 5
     if i % 2 == 0:
-        continue
+        continue     # skip even numbers
     print(i)
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}[fragile]{Nested Loops}
-Loops can be nested inside other loops.
-
-\begin{lstlisting}[language=Python]
-for i in range(2):
-    for j in range(3):
-        print(f"i={i}, j={j}")
+\begin{lstlisting}[style=out]
+1
+3
 \end{lstlisting}
 \end{frame}
+
 
 \begin{frame}[fragile]{Loops with Else}
-The \texttt{else} clause runs if the loop completes normally (no \texttt{break}).
+The \texttt{else} block runs only if the loop was \textbf{not} left with \texttt{break}. This is useful for a search.
 
-\begin{lstlisting}[language=Python]
-for i in range(3):
-    print(i)
+\begin{lstlisting}
+n = 91
+for d in range(2, n):
+    if n % d == 0:
+        print(f"{n} is divisible by {d}")
+        break
 else:
-    print("Done")
+    print(f"{n} is prime")
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+91 is divisible by 7
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}{Summary}
-\begin{itemize}
-    \item Use \texttt{for} for iteration over sequences or ranges.
-    \item Use \texttt{while} for repetition based on conditions.
-    \item \texttt{break} stops the loop early; \texttt{continue} skips iteration.
-    \item Loops can have \texttt{else} blocks.
-\end{itemize}
-\end{frame}
 
+\begin{frame}[fragile]{List Comprehensions}
+A compact way to build a list with a loop:
+
+\begin{lstlisting}
+squares = [i**2 for i in range(5)]
+even = [i for i in range(10) if i % 2 == 0]
+print(squares)
+print(even)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[0, 1, 4, 9, 16]
+[0, 2, 4, 6, 8]
+\end{lstlisting}
+\end{frame}

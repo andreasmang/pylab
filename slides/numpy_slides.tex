@@ -1,77 +1,124 @@
-\section{Numpy: Introduction}
+\section{NumPy: Arrays}
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
-\begin{frame}{Overview}
-This document provides an introduction to the NumPy library in Python, covering array creation, attributes, indexing, operations, and useful functions.
+\begin{frame}[fragile]{Why NumPy?}
+Lists are general containers. For vectors and matrices, use \textbf{arrays}: operations act on all entries, without a loop, and are much faster.
+
+\begin{lstlisting}
+import numpy as np
+
+print([1, 2, 3] * 2)             # list: repeated
+print(np.array([1, 2, 3]) * 2)   # array: arithmetic
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[1, 2, 3, 1, 2, 3]
+[2 4 6]
+\end{lstlisting}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Creating Arrays}
-NumPy arrays can be one-dimensional or multi-dimensional:
-
-\begin{lstlisting}[language=Python]
-a = np.array([1, 2, 3])
+\begin{frame}[fragile]{Creating Arrays}
+\begin{lstlisting}
 b = np.array([[1, 2, 3], [4, 5, 6]])
-\end{lstlisting}
+print(b.shape, b.size, b.ndim)
 
+np.zeros((2, 3))          # 2 x 3 array of zeros
+np.eye(3)                 # 3 x 3 identity matrix
+print(np.arange(0, 10, 2))    # step 2, without 10
+print(np.linspace(0, 1, 5))   # 5 points, with 1
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(2, 3) 6 2
+[0 2 4 6 8]
+[0.   0.25 0.5  0.75 1.  ]
+\end{lstlisting}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Array Attributes}
-You can inspect properties of an array, such as its shape, size, and data type:
-
-\begin{lstlisting}[language=Python]
-b.shape  # (2, 3)
-b.size   # 6
-b.dtype  # int64 (or similar depending on system)
+\begin{frame}[fragile]{Indexing and Slicing}
+\begin{lstlisting}
+b = np.array([[1, 2, 3], [4, 5, 6]])
+print(b[1, 2])      # row 1, column 2 (indices start at 0)
+print(b[0])         # first row
+print(b[:, 1])      # second column
+print(b[b > 3])     # all entries larger than 3
 \end{lstlisting}
-
-\end{frame}
-
-\begin{frame}[fragile]
-\frametitle{Array Indexing and Slicing}
-Access specific elements or slices of the array:
-
-\begin{lstlisting}[language=Python]
-b[0]     # First row
-b[1, 2]  # Element at second row, third column
+\begin{lstlisting}[style=out]
+6
+[1 2 3]
+[2 5]
+[4 5 6]
 \end{lstlisting}
-
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Array Operations}
-Arrays can be added or multiplied using standard operators. The dot product is also available:
+\begin{frame}[fragile]{Slices Are Views}
+Unlike for lists, a slice of an array is \textbf{not} a copy.
 
-\begin{lstlisting}[language=Python]
+\begin{lstlisting}
+a = np.array([1, 2, 3, 4])
+s = a[:2]            # view: shares memory with a
+c = a[:2].copy()     # independent copy
+s[0] = 100
+print(a)
+print(c)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[100   2   3   4]
+[1 2]
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Array Operations}
+\texttt{*} multiplies \textbf{entry by entry}. The dot product is \texttt{@}.
+
+\begin{lstlisting}
 x = np.array([1, 2, 3])
 y = np.array([4, 5, 6])
-x + y          # Element-wise addition
-np.dot(x, y)   # Dot product
+print(x + y)
+print(x * y)
+print(x @ y)
+print(np.sqrt(x))    # functions act on each entry
 \end{lstlisting}
-
-\end{frame}
-
-
-\begin{frame}[fragile]
-\frametitle{Useful Functions}
-NumPy offers convenient functions to generate arrays:
-
-\begin{lstlisting}[language=Python]
-np.zeros((2, 3))     # Array of zeros
-np.ones((2, 3))      # Array of ones
-np.arange(0, 10, 2)  # Array from 0 to 10 with step 2
-np.linspace(0, 1, 5) # 5 equally spaced numbers from 0 to 1
+\begin{lstlisting}[style=out]
+[5 7 9]
+[ 4 10 18]
+32
+[1.         1.41421356 1.73205081]
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}{Conclusion}
-NumPy provides efficient array structures and numerical operations essential for scientific computing in Python.
+
+\begin{frame}[fragile]{Axes and Broadcasting}
+\begin{lstlisting}
+b = np.array([[1, 2, 3], [4, 5, 6]])
+print(b.sum(), b.sum(axis=0), b.sum(axis=1))
+print(b - b.mean(axis=0))   # subtract the column means
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+21 [5 7 9] [ 6 15]
+[[-1.5 -1.5 -1.5]
+ [ 1.5  1.5  1.5]]
+\end{lstlisting}
+\texttt{axis=0} sums over the rows. In the last line, NumPy applies an array of size 3 to each row of the $2 \times 3$ array. This is called \textbf{broadcasting}.
 \end{frame}
 
+
+\begin{frame}[fragile]{Random Numbers}
+Set a \textbf{seed}, so that you get the same numbers each time.
+
+\begin{lstlisting}
+rng = np.random.default_rng(seed=0)
+u = rng.random(3)               # uniform on [0, 1)
+z = rng.normal(size=(2, 3))     # standard normal
+k = rng.integers(0, 10, 5)      # integers 0, ..., 9
+print(u.shape, z.shape, k.shape)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+(3,) (2, 3) (5,)
+\end{lstlisting}
+\end{frame}

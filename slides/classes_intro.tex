@@ -1,100 +1,115 @@
-\section{Object Oriented Programming}
-
+\section{Classes}
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
+\begin{frame}[fragile]{Defining a Class}
+A class combines data (\textbf{attributes}) and functions (\textbf{methods}).
 
-\begin{frame}{Introduction}
-Python is an object-oriented programming language, and classes are fundamental to creating and managing objects. A class defines the blueprint for an object, encapsulating data (attributes) and behavior (methods).
-\end{frame}
-
-
-
-\begin{frame}[fragile]
-\frametitle{Defining a Class}
-A class is defined using the \texttt{class} keyword.
-
-\begin{lstlisting}[language=python]
+\begin{lstlisting}[style=compact]
 class Person:
     def __init__(self, name, age):
         self.name = name
         self.age = age
 
     def greet(self):
-        print(f"Hello, my name is {self.name} and I am {self.age} years old.")
+        print(f"I am {self.name}, {self.age} years old.")
+
+p = Person("Alice", 30)
+p.greet()
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+I am Alice, 30 years old.
 \end{lstlisting}
 \end{frame}
 
 
 \begin{frame}{Defining a Class}
 \begin{itemize}
-\item \texttt{\_\_init\_\_} is the constructor method, called when a new object is created.
-\item \texttt{self} refers to the current instance of the class.
-\item Attributes like \texttt{name} and \texttt{age} are set on the instance.
-\item \texttt{greet} is a method that uses instance attributes.
- \end{itemize}
- \end{frame}
-
-
-
-\begin{frame}[fragile]
-\frametitle{Creating an Object}
-You can create and use an object like this:
-
-\begin{lstlisting}[language=Python]
-p = Person("Alice", 30)
-p.greet()
-\end{lstlisting}
-
+\item \texttt{Person("Alice", 30)} creates an object (an \textbf{instance} of the class)
+\item \texttt{\_\_init\_\_} runs when an object is created and sets its attributes
+\item \texttt{self} is the object itself. Python passes it for you: \texttt{p.greet()} means \texttt{Person.greet(p)}
+\end{itemize}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Class vs Instance Variables}
-\begin{lstlisting}[language=python]
+\begin{frame}[fragile]{Class and Instance Variables}
+\begin{lstlisting}
 class Dog:
-    species = "Canis familiaris"  # Class variable
+    species = "Canis familiaris"   # shared by all dogs
 
     def __init__(self, name):
-        self.name = name  # Instance variable
+        self.name = name           # belongs to one dog
+
+a, b = Dog("Buddy"), Dog("Luna")
+print(a.name, b.name)
+print(a.species == b.species)
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+Buddy Luna
+True
 \end{lstlisting}
 \end{frame}
 
 
+\begin{frame}[fragile]{Printing Objects}
+\texttt{\_\_str\_\_} defines what \texttt{print} shows.
 
-\begin{frame}[fragile]
-\frametitle{Inheritance}
-Classes can inherit from other classes:
+\begin{lstlisting}[style=compact]
+class Rectangle:
+    def __init__(self, a, b):
+        self.a, self.b = a, b
 
-\begin{lstlisting}[language=python]
-class Animal:
-    def speak(self):
-        print("Makes a sound")
+    def area(self):
+        return self.a * self.b
 
-class Dog(Animal):
-    def speak(self):
-        print("Barks")
+    def __str__(self):
+        return f"{self.a} x {self.b} rectangle"
+
+r = Rectangle(2, 3)
+print(r, "with area", r.area())
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+2 x 3 rectangle with area 6
 \end{lstlisting}
 \end{frame}
 
-\begin{frame}[fragile]
-\frametitle{Encapsulation}
-Encapsulation restricts direct access to some components:
-\begin{lstlisting}[language=python]
+
+\begin{frame}[fragile]{Inheritance}
+A subclass has all methods of its parent. It can add new ones or replace them.
+
+\begin{lstlisting}
+class Square(Rectangle):
+    def __init__(self, a):
+        super().__init__(a, a)   # call the parent
+
+    def __str__(self):           # replace a method
+        return f"square with side {self.a}"
+
+s = Square(4)
+print(s, "and area", s.area())   # area is inherited
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+square with side 4 and area 16
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Encapsulation}
+A leading underscore says: internal, do not use from outside. This is a \textbf{convention}; Python does not enforce it.
+
+\begin{lstlisting}
 class BankAccount:
     def __init__(self, balance):
-        self.__balance = balance  # Private variable
+        self._balance = balance
 
     def deposit(self, amount):
-        self.__balance += amount
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+        self._balance += amount
 
     def get_balance(self):
-        return self.__balance
+        return self._balance
 \end{lstlisting}
-\end{frame}
-
-\begin{frame}{Conclusion}
-Python classes offer a powerful way to model real-world entities by combining data and behavior. Key concepts include constructors, instance and class variables, inheritance, and encapsulation.
 \end{frame}

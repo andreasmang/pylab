@@ -1,0 +1,38 @@
+\section{Lambda Functions}
+\begin{frame}[plain]
+\sectionpage
+\end{frame}
+
+
+\begin{frame}[fragile]{What is a Lambda Function?}
+A function without a name, written as one expression:
+\begin{center}
+\texttt{lambda arguments: expression}
+\end{center}
+It is most useful as an argument of another function:
+
+\begin{lstlisting}
+people = [("Alice", 25), ("Bob", 30), ("Eve", 22)]
+print(sorted(people, key=lambda p: p[1]))   # sort by age
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+[('Eve', 22), ('Alice', 25), ('Bob', 30)]
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]{Lambda or \texttt{def}?}
+If a function needs a name or more than one line, use \texttt{def}.
+
+\begin{lstlisting}
+f = lambda x: x**2 + 1   # works, but def is better style
+
+def f(x):
+    return x**2 + 1
+
+print(f(3))
+\end{lstlisting}
+\begin{lstlisting}[style=out]
+10
+\end{lstlisting}
+\end{frame}

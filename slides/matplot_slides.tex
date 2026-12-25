@@ -1,98 +1,135 @@
 \section{Matplotlib}
-
 \begin{frame}[plain]
 \sectionpage
 \end{frame}
 
 
-\begin{frame}{Overview}
-The notebook covers five main functionalities:
-\begin{enumerate}
-\item Line Plot
-\item Scatter Plot
-\item Bar Chart
-\item Histogram
-\item Pie Chart
-\end{enumerate}
-\end{frame}
+\begin{frame}[fragile]{Line Plot}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+import matplotlib.pyplot as plt
 
-
-
-\begin{frame}[fragile]
-\frametitle{Line Plot}
-We generate a line plot of the sine function over a range of values:
-
-\begin{lstlisting}[language=python]
 x = np.linspace(0, 10, 100)
-y = np.sin(x)
-plt.plot(x, y)
-plt.title('Line Plot'), plt.xlabel('x'), plt.ylabel('sin(x)'), plt.grid(True)
+
+plt.plot(x, np.sin(x), label="sin")
+plt.plot(x, np.cos(x), "--",
+         label="cos")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
 plt.show()
 \end{lstlisting}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{line}
+\end{column}
+\end{columns}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Scatter Plot}
-A scatter plot is created with randomly generated points, size, and color:
+\begin{frame}[fragile]{Scatter Plot}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+rng = np.random.default_rng(0)
+x = rng.random(50)
+y = rng.random(50)
 
-\begin{lstlisting}[language=Python]
-x = np.random.rand(50)
-y = np.random.rand(50)
-sizes = 300*np.random.rand(50)
-colors = np.random.rand(50)
-plt.scatter(x, y, s=sizes, c=colors, alpha=0.5, cmap='viridis')
-plt.title('Scatter Plot')
-plt.colorbar()
+plt.scatter(x, y, s=300 * y, c=x,
+            alpha=0.6)
+plt.colorbar(label="x")
 plt.show()
 \end{lstlisting}
+\begin{small}
+\texttt{s}: size, \texttt{c}: color
+\end{small}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{scatter}
+\end{column}
+\end{columns}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Bar Chart}
-A bar chart displays values for different categories:
+\begin{frame}[fragile]{Histogram}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+z = rng.normal(size=1000)
+t = np.linspace(-4, 4, 200)
+p = np.exp(-t**2 / 2)
+p /= np.sqrt(2 * np.pi)
 
-\begin{lstlisting}[language=Python]
-categories = ['A','B','C','D']
-values = [5,7,3,8]
-
-plt.bar(categories, values)
-plt.title('Bar Chart')
+plt.hist(z, bins=30, density=True,
+         alpha=0.5)
+plt.plot(t, p)
 plt.show()
 \end{lstlisting}
+\begin{small}
+\texttt{density=True}: total area is 1
+\end{small}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{histogram}
+\end{column}
+\end{columns}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Histogram}
-We create a histogram from normally distributed data:
+\begin{frame}[fragile]{Bar Chart}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+names = ["A", "B", "C", "D"]
+values = [5, 7, 3, 8]
 
-\begin{lstlisting}[language=Python]
-data = np.random.randn(1000)
-plt.hist(data, bins=30, alpha=0.7, color='c')
-plt.title('Histogram')
+plt.bar(names, values)
+plt.ylabel("value")
 plt.show()
 \end{lstlisting}
+\begin{small}
+Often easier to read than a pie chart (\texttt{plt.pie}): we compare lengths better than angles.
+\end{small}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{bar}
+\end{column}
+\end{columns}
 \end{frame}
 
 
-\begin{frame}[fragile]
-\frametitle{Pie Chart}
-A pie chart shows proportion of categories in a dataset:
+\begin{frame}[fragile]{Several Plots in One Figure}
+\begin{columns}[c]
+\begin{column}{0.54\textwidth}
+\begin{lstlisting}
+h = 10.0 ** -np.arange(1, 9)
+err = abs((np.exp(h) - 1) / h - 1)
 
-\begin{lstlisting}[language=Python]
-labels = ['Apple','Banana','Cherry','Date']
-sizes = [25, 35, 25, 15]
-plt.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)
-plt.axis('equal')
-plt.show()
+fig, ax = plt.subplots(2, 1)
+ax[0].plot(h, err, "o-")
+ax[1].loglog(h, err, "o-")
+ax[1].set_xlabel("h")
+fig.tight_layout()
+fig.savefig("error.png")
 \end{lstlisting}
-
-%plt.title('Pie Chart')
+\begin{small}
+Use log axes for errors: here, the error decays like $h$.
+\end{small}
+\end{column}
+\begin{column}{0.46\textwidth}
+\includegraphics[width=\textwidth]{subplots}
+\end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Conclusion}
-Matplotlib is a versatile library for creating a wide range of static, animated, and interactive plots in Python.
-\end{frame}
 
+\begin{frame}{Good Figures}
+\begin{itemize}
+\item Label the axes, with units
+\item Add a legend if there is more than one curve
+\item Use log axes if the data span several orders of magnitude
+\item Do not rely on color alone; also vary line styles or markers
+\item Save plots as \texttt{pdf} for papers, \texttt{png} for the web
+\end{itemize}
+\end{frame}

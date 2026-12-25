@@ -1,47 +1,29 @@
-filename=assignments-1
+# Practice problems. Needs a LaTeX distribution with latexmk.
+#
+#   make            build all assignments
+#   make view       build and open assignments-1 (or: make view A=assignments-2)
+#   make clean      delete auxiliary files
+#   make distclean  delete auxiliary files and PDFs
 
-compdftex=pdflatex
+SOURCES := $(wildcard assignments-*.tex)
+PDFS    := $(SOURCES:.tex=.pdf)
+A       ?= assignments-1
+LATEXMK := latexmk -pdf -interaction=nonstopmode -halt-on-error -quiet
+OPEN    := $(if $(filter Darwin,$(shell uname)),open,xdg-open)
 
+.PHONY: all view clean distclean FORCE
 
-all:
-	${compdftex} ${filename}
-	open ${filename}.pdf
-	@echo Done ....!
+all: $(PDFS)
 
-bib:
-	${compdftex} ${filename}
-	-bibtex ${filename}
-	-bibtex ${filename}
-	${compdftex} ${filename}
-	${compdftex} ${filename}
-	open ${filename}.pdf
-	@echo Done ....!
+# latexmk tracks the \input files itself and only rebuilds if needed
+%.pdf: %.tex FORCE
+	$(LATEXMK) $<
 
-
-quick:
-	${compdftex} ${filename}
-	open ${filename}.pdf
-	@echo Done ....!
-
-pdf:
-	${compdftex} ${filename}
-
-abstract:
-	${compdftex} ${abstract}
-
-log:
-	emacs -nw ${filename}.log
-
-cleanbuild:
+view: $(A).pdf
+	$(OPEN) $<
 
 clean:
-	rm -f *.aux *.log *.dvi *.blg *.bbl \
-          *.fls *.fdb_latexmk *.out     \
-          *.brf *.snm *.toc *.nav       \
-		  *.pdfsync *.pdf 
-	@echo Cleaned ....! 
+	rm -f *.aux *.log *.out *.toc *.fls *.fdb_latexmk *.synctex.gz
 
-%.pdf: %.tex
-	${compdftex} $*
-	${compdftex} $* 
-
+distclean: clean
+	rm -f $(PDFS)
